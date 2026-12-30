@@ -1,0 +1,6 @@
+-r requirements.txt
+usd-core==26.11
+pillow==13.0.0
+moderngl==5.13.0
+imageio-ffmpeg==0.8.2
+pyrr==0.10.3

@@ -1,0 +1,14 @@
+# Explicit publication list. Third-party material and generated render assets stay out.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/SHA256SUMS
+!/requirements.txt
+!/requirements-render.txt
+!/*.py
+!/evidence/
+!/evidence/*.csv
+!/evidence/*.json
+!/evidence/*.png
+!/evidence/reference.log

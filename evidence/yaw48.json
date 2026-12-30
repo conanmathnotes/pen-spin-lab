@@ -1,0 +1,14 @@
+{
+  "mode": "yaw",
+  "first": 0,
+  "n": 24,
+  "checks": 0,
+  "passes": 421,
+  "selected": 24,
+  "script": "798caedea9c9e7781053ef3650022de634e5db74047d65acbb5b365270248c15",
+  "data": "d525da5952203a53ccdbcac93f9f5131006d325c1856bd32277f6f49eddef90b",
+  "elapsed_s": 85.13976179622114,
+  "workers": 22,
+  "mujoco": "3.15.0",
+  "numpy": "2.2.6"
+}

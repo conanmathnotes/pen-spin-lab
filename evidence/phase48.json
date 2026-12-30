@@ -1,0 +1,14 @@
+{
+  "mode": "original",
+  "first": 845230,
+  "n": 128,
+  "checks": 640,
+  "passes": 1928,
+  "selected": 111,
+  "script": "798caedea9c9e7781053ef3650022de634e5db74047d65acbb5b365270248c15",
+  "data": "b184a0f648454f54411916587e7318b23ec142ffc97c0ddbeb6b74ae941c3a5d",
+  "elapsed_s": 365.1015307670459,
+  "workers": 22,
+  "mujoco": "3.15.0",
+  "numpy": "2.2.6"
+}

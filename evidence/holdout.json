@@ -1,0 +1,66 @@
+{
+  "first": 912400,
+  "count": 128,
+  "results": {
+    "baseline": {
+      "passed": 112,
+      "retained": 112,
+      "lost": 0,
+      "gained": 0
+    },
+    "swapped": {
+      "passed": 45,
+      "retained": 43,
+      "lost": 69,
+      "gained": 2
+    },
+    "wrong_axis": {
+      "passed": 47,
+      "retained": 42,
+      "lost": 70,
+      "gained": 5
+    },
+    "wrong_height": {
+      "passed": 108,
+      "retained": 102,
+      "lost": 10,
+      "gained": 6
+    },
+    "fixed": {
+      "passed": 25,
+      "retained": 22,
+      "lost": 90,
+      "gained": 3
+    },
+    "light": {
+      "passed": 112,
+      "retained": 112,
+      "lost": 0,
+      "gained": 0
+    },
+    "positive": {
+      "passed": 111,
+      "retained": 111,
+      "lost": 1,
+      "gained": 0
+    },
+    "negative": {
+      "passed": 112,
+      "retained": 112,
+      "lost": 0,
+      "gained": 0
+    },
+    "later": {
+      "passed": 111,
+      "retained": 111,
+      "lost": 1,
+      "gained": 0
+    }
+  },
+  "matched_at_58_1": 55,
+  "input_hashes": {
+    "paired.py": "14c1f9e726c95623f3daa4b5a33e8ed3f165e8e150436ebc6cb49ca4b155cf48",
+    "kick.py": "a523195f85eae589348a644d60676dbabbdf96eaea1fece1841f821aacccc3ad",
+    "holdout.py": "c1e9ef8070801c828725df54d7c7a65985fe83cb8edb171197c3686d37557cb0"
+  }
+}

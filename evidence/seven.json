@@ -1,0 +1,34 @@
+{
+  "data": "257404a629c2783b005293795876d7f08a7f60d75b02156c6e5145164861705a",
+  "scores": {
+    "normal": {
+      "passed": 109,
+      "retained": 109,
+      "lost": 0,
+      "gained": 0,
+      "maintained": 109
+    },
+    "replace7_early": {
+      "passed": 106,
+      "retained": 100,
+      "lost": 9,
+      "gained": 6,
+      "maintained": 106
+    },
+    "replace7_late": {
+      "passed": 112,
+      "retained": 109,
+      "lost": 0,
+      "gained": 3,
+      "maintained": 112
+    },
+    "replace2_late": {
+      "passed": 0,
+      "retained": 0,
+      "lost": 109,
+      "gained": 0,
+      "maintained": 0
+    }
+  },
+  "script": "30b53b4b79fe3bb17d52630e652fb20b560fcd96762e350abc7dccb507d72bf4"
+}

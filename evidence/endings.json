@@ -1,0 +1,20 @@
+[
+  {
+    "seed": 845233,
+    "duration_s": 600,
+    "begin": 323,
+    "stop": 328,
+    "passed": false,
+    "turns": 167.88592262938212,
+    "floor": 326.49
+  },
+  {
+    "seed": 845230,
+    "duration_s": 3600,
+    "begin": 3592,
+    "stop": 3600,
+    "passed": true,
+    "turns": 1855.3397054829197,
+    "floor": null
+  }
+]
