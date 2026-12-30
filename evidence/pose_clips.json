@@ -1,0 +1,124 @@
+[
+  {
+    "seed": 1034219,
+    "poses": 8,
+    "cut_s": 10.82,
+    "first_floor": null,
+    "segments": [
+      [
+        0,
+        9,
+        14
+      ],
+      [
+        1,
+        73,
+        78
+      ],
+      [
+        2,
+        92,
+        97
+      ]
+    ],
+    "motion_sha": "52ed11316854cfb83c6c0157ee312cf8bc4dda1e2725d8f2604f72559589a9d9",
+    "simulated_to": 97,
+    "net_to_end": 49.886944664265606,
+    "source": "poses-1034219-8.npz"
+  },
+  {
+    "seed": 1034219,
+    "poses": 7,
+    "cut_s": 10.82,
+    "first_floor": 94.225,
+    "segments": [
+      [
+        0,
+        9,
+        14
+      ],
+      [
+        1,
+        73,
+        78
+      ],
+      [
+        2,
+        92,
+        97
+      ]
+    ],
+    "motion_sha": "c67cb6628762f21d9e494dda11ee26397c6bc8d1b8bfea1f100fcabe7d2db0c4",
+    "simulated_to": 97,
+    "net_to_end": 48.55666271168021,
+    "source": "poses-1034219-7.npz"
+  },
+  {
+    "seed": 1034219,
+    "poses": 6,
+    "cut_s": 10.82,
+    "first_floor": 76.24,
+    "segments": [
+      [
+        0,
+        9,
+        14
+      ],
+      [
+        1,
+        73,
+        78
+      ]
+    ],
+    "motion_sha": "6089ddb6ef85d36c1df70e23c86ccd083367b6c831c239e62e4442c8452ff8c7",
+    "simulated_to": 78,
+    "net_to_end": 38.80176969497887,
+    "source": "poses-1034219-6.npz"
+  },
+  {
+    "seed": 1034203,
+    "poses": 8,
+    "cut_s": 10.0,
+    "first_floor": 471.99,
+    "segments": [
+      [
+        3,
+        469,
+        474
+      ]
+    ],
+    "motion_sha": "bc80ef70a5d81faad505236926446d6b362bb4b3979994e9b868986c377b171d",
+    "simulated_to": 474,
+    "net_to_end": 242.97391857612135,
+    "source": "poses-1034203-8.npz"
+  },
+  {
+    "seed": 1034203,
+    "poses": 7,
+    "cut_s": 10.0,
+    "first_floor": null,
+    "segments": [
+      [
+        3,
+        469,
+        474
+      ],
+      [
+        4,
+        3606,
+        3610
+      ]
+    ],
+    "motion_sha": "e6efc39ef8858c397f583280a0464dc6eea03f57dbe7b1919890e583b5d2d4ca",
+    "simulated_to": 3610,
+    "net_to_end": 1854.029879543443,
+    "source": "poses-1034203-7.npz"
+  },
+  {
+    "seed": 1034203,
+    "poses": 6,
+    "first_floor": 36.43,
+    "segments": [],
+    "source": "sixhour.csv"
+  }
+]

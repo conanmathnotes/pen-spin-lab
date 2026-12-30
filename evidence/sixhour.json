@@ -1,0 +1,14 @@
+{
+  "data": "c478bc738eafcdbbae3e7a1e0337989ebd6d296bdf8103d06456228793d46a87",
+  "workers": 9,
+  "primary": [
+    "merge",
+    3,
+    6,
+    3,
+    0
+  ],
+  "script": "619c20f91e2a71bc947eecb72bd0d2e300e0b580e1f30e8513bf7f449b4e2e46",
+  "elapsed_s": 52.247697467915714,
+  "checked_at_60": 128
+}

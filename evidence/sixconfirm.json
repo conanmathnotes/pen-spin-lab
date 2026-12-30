@@ -1,0 +1,17 @@
+{
+  "data": "0d2803f9789072f60d9ecf3f0aab83fb2b82ed53b0c52f3e253885ad08be7158",
+  "script": "83c97faadba6b31db397f1c40df315d12f6a8a8845e832d80a694023c4cf76c0",
+  "chosen": [
+    "local",
+    1,
+    2,
+    8,
+    4,
+    0,
+    4,
+    8
+  ],
+  "elapsed_s": 103.18542532250285,
+  "workers": 11,
+  "checked_at_60": 128
+}

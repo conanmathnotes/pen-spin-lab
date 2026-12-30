@@ -1,0 +1,11 @@
+{
+  "data": "14cc64b90a44ddd237586584a23a632a180387eff493e222bf685d64ae15b67c",
+  "source": "257404a629c2783b005293795876d7f08a7f60d75b02156c6e5145164861705a",
+  "script": "da93c7272adc220b6c9bda2781bf853f24171bc4a25c965e05da296ae39d45b7",
+  "workers": 22,
+  "elapsed_s": 1015.853229415603,
+  "numpy": "2.2.6",
+  "mujoco": "3.15.0",
+  "prefix_pairs": 128,
+  "checked_at_60": 256
+}

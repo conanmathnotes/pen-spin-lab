@@ -15,6 +15,7 @@ Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。
 ```bash
 python3 check.py
 python3 analyze.py evidence
+python3 compare_poses.py evidence
 ```
 
 [第一批完整网格](evidence/phase48.csv) · [第二批起点精度](evidence/budget.csv) · [逐手势干预](evidence/boundaries.csv) · [七手势](evidence/omit.csv) · [一小时全组](evidence/survival.csv) · [完整统计](evidence/findings.json)
@@ -69,6 +70,42 @@ python check.py results --save results/findings.json
 - long 为 16 次十分钟和一次一小时的先导实验。survival 将首批 111 个一分钟通过者各测一小时。先导样本重复使用，不能累加分母。floor_s 为空表示观察期内没有触地。末段量留空代表不适用。每周期角增量按第 20 秒后展开的水平投影方位计算，保留正负方向。笔轴点积使用带方向的三维轴向量。min_10s_after_10 自第十秒开始取不重叠的十秒区间。
 - phase_pair 和 endings 按真实轨迹重放两个短片中的四个样本。它们用于讲解，未作为新证据计入样本量。重放用的 NPZ 和视频文件只保留在生成目录。
 
+## 新实验 · 减到七种或六种手势
+
+切换前已转稳的 112 次中，七手势有 54 次转满随后一小时，八手势有 82 次。两种都能达到一小时的有 41 次，只有七手势能的有 13 次，只有八手势能的有 41 次。三种六手势的整批验证中均未观察到一小时成功。六手势 B 的最长未触地时间为切换后 1,765.71 秒。
+
+![同一批 112 次落笔从切换到一小时的逐次触地记录](evidence/hour78.png)
+
+[就绪判据](evidence/catch_check.csv) · [原版和七手势](evidence/hour78.csv) · [七、八手势触地曲线](evidence/hour78.png) · [逐事件表](evidence/hour_events.csv) · [六手势 A](evidence/sixhour.csv) · [六手势 B](evidence/sixbest.csv) · [六手势 C](evidence/sixconfirm.csv) · [复算汇总](evidence/comparison.json)
+
+使用第三批 128 次落笔。直到第 10 秒或以后第一次轮到编号 7 的手势时，五组都运行原程序。逐个核对干预前从释放起每 5 ms 的笔位姿哈希和原始一分钟得分。就绪判据只看干预前的记录，要求没触地，最初五秒和切换前五秒各至少两个有效净圈。切换时间为 10.00–10.94 秒。用同一时刻作为八手势对照的计时起点。每行在首次触地或观察满一小时时结束判定。
+
+主终点 active_hour 要求切换后 3,600 秒未触地，并且连续 360 个不重叠的十秒窗口中每个至少有一个有效净圈。first60 与 turns_at_3600 从释放开始算，post_turns、min10 和 cycle_deg 从切换时刻开始。floor_s 始终相对释放计时，空白表示在观察期内没有触地。曲线表示未触地的数量。比较脚本另输出按切换后时间计算的首末掉笔时刻、中位触地时间、截至一小时的平均未触地时长和成功配对明细。
+
+六手势 A 在七手势的基础上，把第四与第五个姿势合为一个，依次取 1/4 和 3/4 的关节角。六手势 B 改为合并第五和第六个姿势，食指、拇指用第六个，中指用第五个，其余两指取均值。六手势 C 沿用 B 的目标角，将合并姿势的进入推迟 20 ms、退出推迟 40 ms。三种方案都保留一轮 48 格和七手势的末尾延长。试验脚本内部手势索引从 0 开始，文中的序数从一开始。
+
+六手势按阶段探索，保留筛选与失败记录。第一批只用于选方案。第三批没有参与逐个角度的搜索，但早期结果提示了后续研究方向，应把改进版视为探索性验证。没有从原程序中提取新的打包策略文件，也没有测量修改版的压缩字节数。
+
+在原上游与 results 准备好以后，按序运行下列命令。长时试验的计算开销较大。筛选脚本使用 Linux 上 Python 3.12 的 fork 进程模式。结果目录的 partial 为进度文件，正式分析读取 CSV。
+
+```bash
+python catch_check.py
+python hour_compare.py --workers 10
+python sixscreen.py --workers 8
+python sixvalidate.py --workers 8
+python sixhour.py --workers 8
+python sixfine.py --workers 8
+python sixselect.py --workers 8
+python sixbest.py --workers 8
+python sixpace.py --workers 5
+python sixlocal.py --workers 8
+python sixconfirm.py --workers 8
+python pose_clips.py
+python compare_poses.py results --save
+```
+
+候选排名优先看转动达标次数，再看未触地的累计时长。相同时保留候选的原始顺序。sixscreen 和 sixfine 在六个相同的第一批样本上各测切换后六秒，达标需未触地、末四秒净转动达到 1.2 有效圈，且全段平均每秒达到 0.28 个有效净圈。六秒筛选和一小时验收的标准与样本均不同。后续六手势筛选的种子见 sixselect、sixpace 与 sixlocal 的 JSON 文件。B 和 C 分别沿用各自筛选中固定的候选。C 以 B 为基础，保留了原周期，内部交接时间略有改变。
+
 ## 可选的制图与三维重放
 
 制图只需 Pillow 和 Noto Sans CJK 字体。可通过 EP07_FONT 与 EP07_FONT_INDEX 指定字体。视频还需要 NVIDIA EGL、DejaVu、Noto Sans CJK 和[宇树右手 USD](https://github.com/unitreerobotics/unitree_dex5s_pen_spin/blob/c94e1e8496f743f469d14475475166b14923747c/src/unitree_dex5s_pen_spin/assets/resources/dex5s_right/dex5s_right_hand.usd)，将其保存为根目录的 `dex5s_right_hand.usd`。capture 校验文件哈希及坐标映射。以下步骤接在完整重跑命令之后。渲染输出为 1080p、30 fps、无音轨。
@@ -84,6 +121,8 @@ python experiments_v2.py
 python one_tick.py
 python last_seconds.py
 python closest.py
+python hour_plot.py
+python pose_movie.py
 ```
 
 ## 来源与范围

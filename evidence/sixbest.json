@@ -1,0 +1,16 @@
+{
+  "data": "7f63dde7d837e2be5d0d6545fbc789d4d629d6955023118b25b16018ec32687f",
+  "script": "25c3e53a00426accf7b1ad0971376fad65487e7204aece87bc5f88f4e3326180",
+  "chosen": [
+    "fingers",
+    4,
+    2,
+    1,
+    0,
+    1,
+    2
+  ],
+  "elapsed_s": 156.95374947600067,
+  "workers": 10,
+  "checked_at_60": 128
+}

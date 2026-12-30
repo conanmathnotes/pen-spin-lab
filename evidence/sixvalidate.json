@@ -1,0 +1,30 @@
+{
+  "data": "d6fb0c3109654f5409dd31f35813cf3fe5319be2a9e4f8ffce9350373435b7f9",
+  "specs": {
+    "primary": [
+      "merge",
+      3,
+      6,
+      3,
+      0
+    ],
+    "secondary": [
+      "merge",
+      3,
+      6,
+      3,
+      1
+    ]
+  },
+  "scores": {
+    "primary": {
+      "passed": 63,
+      "maintained": 63
+    },
+    "secondary": {
+      "passed": 9,
+      "maintained": 9
+    }
+  },
+  "script": "7eb05c46103cde7267b8ae6618ffb1807e6537d5a83ee549bfbc4a2a2990495c"
+}
