@@ -1,12 +1,12 @@
 # Pen Spin Lab · 365 字节的机械手转笔实验
 
-Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。只在仿真中测试，未做硬件控制。这个目录的 Python 文件是本片的实验、分析和渲染代码。控制程序、角度数据、评测器、模型和影片没有打包进来。
+Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。只在仿真中测试，未做硬件控制。包含实验、分析、六手势参数增量、适配器和渲染代码。上游控制程序、原始角度表、评测器、模型和影片需要单独获取。
 
 ![固定释放条件，只改变落笔方向](evidence/yaw48.png)
 
 只改起点，第一批 128 次落笔有 111 次由原程序选对。每次落笔都把 48 个起点跑完，共 1,928 / 6,144 组通过。看完结果再挑起点，每次都至少有一个可行的选择。这个结果说明存在性，不能作为在线通过率。相邻的格子相差 20 ms。
 
-在原策略的一分钟成功样本里，84 / 111 次持续转满一小时。最晚的失败发生在 59 分 29.92 秒。第三批新落笔中，转稳后将第八个手势做成第七个的延续，保住原本成功的 109 次，另有三次从失败变成成功。这个变体只测到一分钟。
+在原策略的一分钟成功样本里，84 / 111 次持续转满一小时。最晚的失败发生在 59 分 29.92 秒。第三批新落笔中，转稳后将第八个手势做成第七个的延续，一分钟时保住原本成功的 109 次，另有三次从失败变成成功。随后一小时有 54 次成功，八手势配对对照有 82 次。下一轮在八手势接笔后将维持动作减到六种，也看到了完整的一小时。所有实验仅限物理仿真。
 
 ## 先检查数据
 
@@ -16,6 +16,7 @@ Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。
 python3 check.py
 python3 analyze.py evidence
 python3 compare_poses.py evidence
+python3 audit_six.py evidence
 ```
 
 [第一批完整网格](evidence/phase48.csv) · [第二批起点精度](evidence/budget.csv) · [逐手势干预](evidence/boundaries.csv) · [七手势](evidence/omit.csv) · [一小时全组](evidence/survival.csv) · [完整统计](evidence/findings.json)
@@ -106,6 +107,57 @@ python compare_poses.py results --save
 
 候选排名优先看转动达标次数，再看未触地的累计时长。相同时保留候选的原始顺序。sixscreen 和 sixfine 在六个相同的第一批样本上各测切换后六秒，达标需未触地、末四秒净转动达到 1.2 有效圈，且全段平均每秒达到 0.28 个有效净圈。六秒筛选和一小时验收的标准与样本均不同。后续六手势筛选的种子见 sixselect、sixpace 与 sixlocal 的 JSON 文件。B 和 C 分别沿用各自筛选中固定的候选。C 以 B 为基础，保留了原周期，内部交接时间略有改变。
 
+## 六手势一小时与第八拍
+
+### 直接试用六手势
+
+先按上面的步骤准备 unitree 目录及 Python 依赖。解压的代码包已提供相对于上游动作表的角度增量。直接运行第一条命令即可从放笔开始重跑 6E 的一小时成功样本。第二条重跑 6D 在新落笔上的一小时成功样本。第三条演示直接调用上游评测器的默认一分钟。程序只在放笔时读取一次观测。
+
+```bash
+python verify_hour.py
+python verify_hour.py --variant D --seed 2197327
+python unitree/eval.py six_player.py --seed 2197327 --trials 1
+```
+
+如需为下方渲染脚本保存三维轨迹，可从 evidence 向空的 results 目录依次复制 `evo.json`、`evoh.csv`、`evo_confirm.csv` 及对应的 refine 三个文件。下面的重放命令自动选择各组中编号最小的成功种子。每次从释放起运行上游评测器，将其 TICKS 扩至切换点再加 180,000 个控制步，另外核对 360 个十秒窗口。
+
+```bash
+python six_replay.py
+python six_replay.py --holdout
+python six_replay.py --name refine
+python six_replay.py --name refine --holdout
+```
+
+**转稳后只循环六种不同的关节目标。** 先按上游动作表接笔，从第 10 秒或以后第一次完整轮到第八拍开始计时。B 的前四个姿势对应原前四个，第五个按手指合并原第五和第六，第六个来自原第七。第五和第六个各占两拍，从切换点读出的序列为 6、1、2、3、4、5、5、6。每拍 120 ms，循环共 960 ms。每行 22 个关节。[6D 参数](evidence/evo_confirm.json)和[6E 参数](evidence/refine_confirm.json)中 centiradian_deltas 是「六手势表的行号，关节号，百分之一弧度增量」，前两项从 0 开始。pose_order_from_switch 则为观众看到的从 1 开始的编号。six_player 校验重建所得的 48 × 22 个小端双精度数的 SHA-256。调整后的代码体积另计。
+
+### 从头重做筛选
+
+先按上一节生成前期数据。下面按顺序重跑，不依赖包内的搜索结果。固定 NumPy 版本、随机数种子和物理引擎版本。若未达到一小时，confirm_six 会明确停止，不对新样本试参数。
+
+```bash
+python tune_six.py --workers 12
+python evolve_six.py --workers 12
+python confirm_six.py --workers 12
+python evolve_six.py --second --workers 12
+python confirm_six.py --name refine --workers 12
+python slot_probe.py
+python lift.py
+python slot_long.py --workers 12
+python six_matched.py --workers 12
+python verify_hour.py > results/six_e_check.json
+```
+
+运行上面的四条 six_replay 后再运行 `python audit_six.py results --save`。离线执行 `python audit_six.py evidence` 可凭汇总记录与逐例数据核对入组、配对、候选、重放、分时计数和高度差。原始轨迹留在生成机器。
+
+- tune_six 在 B 周围一次动一个关节，含 B 共 353 个候选。evolve_six 允许同时改多项。第一轮 evo 每代 112 个候选，共 12 代，第二轮 refine 从 evo 的前排候选继续 13 代。筛选时先看是否一直转动及存活时长，再用固定相位下笔中心位置的离散程度和偏离参考点的距离排序。每代都换一对落笔。每轮末尾的候选在另外四次落笔上复赛 150 秒，前八名再用四次落笔长测。所有筛选样本取自第一批，不能充当独立成功率。
+- 两轮都使用同样的 48 个新种子 2197300–2197347 配对复验，仅用干预前的状态决定是否入组。43 次通过，两轮的 B 行完全相同，不能累加。为保留原始输出，两个 confirm.csv 的 arm 字段都用 B 表示基准、D 表示该文件中待测的参数。evo 中为 6D，refine 中为 6E。最终各组结果和对应的种子见[复算汇总](evidence/six_audit.json)。
+- 第八拍的 mask 按食指、小指、中指、无名指、拇指分配 1、2、4、8、16。位为 1 才使用原第八拍，位为 0 则保持第七拍。每个周期其余七拍都相同。slot_probe 比较 112 个相同起始状态的 12 种组合，前两拍各手指的正向法向冲量用 mN·s 表示。lift 记录其中四组 5 ms 分辨率的笔心高度。slot_long 选择编号最小的 32 个就绪样本，用四个固定版本分别重复一小时，未触地且每十秒至少一个有效净圈才通过。
+- slot_windows 以切换为零点，每十分钟一行。每 0.96 秒在第八拍之前测一次相对参考点 (−92, 4, 116) mm 的位置，失败时剔除最后两秒的飞离过程。参考点用于刻画摆动幅度，不能据此判定稳定域。按总在手时长折算每万周期触地次数，分子包括所有首次触地，分母为各样本从切换到首次触地或 3,600 秒的秒数之和除以 0.96。这个描述量不假定周期独立。
+
+同一批 43 次新落笔中，B 有 0 次、6D 有 1 次、6E 有 14 次在切换后仍转满一小时。对照用的 32 次旧落笔另见 [six_matched](evidence/six_matched.csv) 和 [slot_long](evidence/slot_long.csv)。两批分开报告。两条复现路径的 6E 样本 845267 用全部时刻的笔位姿 SHA-256 相互校验。
+
+![切换后的前三百毫秒](evidence/lift_timing.png)
+
 ## 可选的制图与三维重放
 
 制图只需 Pillow 和 Noto Sans CJK 字体。可通过 EP07_FONT 与 EP07_FONT_INDEX 指定字体。视频还需要 NVIDIA EGL、DejaVu、Noto Sans CJK 和[宇树右手 USD](https://github.com/unitreerobotics/unitree_dex5s_pen_spin/blob/c94e1e8496f743f469d14475475166b14923747c/src/unitree_dex5s_pen_spin/assets/resources/dex5s_right/dex5s_right_hand.usd)，将其保存为根目录的 `dex5s_right_hand.usd`。capture 校验文件哈希及坐标映射。以下步骤接在完整重跑命令之后。渲染输出为 1080p、30 fps、无音轨。
@@ -123,6 +175,10 @@ python last_seconds.py
 python closest.py
 python hour_plot.py
 python pose_movie.py
+python lift_plot.py
+python lift_movie.py
+python six_movie.py
+python six_movie.py --stem refine_replay
 ```
 
 ## 来源与范围

@@ -1,0 +1,12 @@
+{
+  "seed": 845267,
+  "variant": "E",
+  "targets": 6,
+  "cut_s": 10.18,
+  "passed": true,
+  "sustained": true,
+  "active_10s_windows": 360,
+  "post_turns": 1854.9702532364845,
+  "min10": 5.07105691943805,
+  "trajectory_sha": "b600ed578aed09450732caff775585c2372cc7ec2f096cd3dee076b2fd7a9c13"
+}
