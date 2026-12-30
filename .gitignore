@@ -10,5 +10,6 @@
 !/evidence/
 !/evidence/*.csv
 !/evidence/*.json
+!/evidence/*.jsonl
 !/evidence/*.png
 !/evidence/reference.log

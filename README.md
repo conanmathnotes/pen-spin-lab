@@ -1,6 +1,6 @@
 # Pen Spin Lab · 365 字节的机械手转笔实验
 
-Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。只在仿真中测试，未做硬件控制。包含实验、分析、六手势参数增量、适配器和渲染代码。上游控制程序、原始角度表、评测器、模型和影片需要单独获取。
+Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。只在仿真中测试，未做硬件控制。包含实验、分析、手势压缩参数、适配器和渲染代码。上游控制程序、原始角度表、评测器和模型需要单独获取。换成五种目标也已实现一小时持续转笔，见[五手势复算记录](evidence/reduced_summary.json)。
 
 ![固定释放条件，只改变落笔方向](evidence/yaw48.png)
 
@@ -17,6 +17,7 @@ python3 check.py
 python3 analyze.py evidence
 python3 compare_poses.py evidence
 python3 audit_six.py evidence
+python3 audit_reduced.py evidence
 ```
 
 [第一批完整网格](evidence/phase48.csv) · [第二批起点精度](evidence/budget.csv) · [逐手势干预](evidence/boundaries.csv) · [七手势](evidence/omit.csv) · [一小时全组](evidence/survival.csv) · [完整统计](evidence/findings.json)
@@ -157,6 +158,83 @@ python verify_hour.py > results/six_e_check.json
 同一批 43 次新落笔中，B 有 0 次、6D 有 1 次、6E 有 14 次在切换后仍转满一小时。对照用的 32 次旧落笔另见 [six_matched](evidence/six_matched.csv) 和 [slot_long](evidence/slot_long.csv)。两批分开报告。两条复现路径的 6E 样本 845267 用全部时刻的笔位姿 SHA-256 相互校验。
 
 ![切换后的前三百毫秒](evidence/lift_timing.png)
+
+## 能把维持动作减到几个？
+
+手势数按循环里**不同的 22 维目标向量**计算。同一个目标用两遍，算一种手势、两段动作。所有方案都沿用八种手势接笔，不增加传感器观测。以第一次完整轮到第八拍且已满十秒的时刻为零点，在此之前无触地且最前、最后各五秒的有效净圈都至少为 2 才入组。新循环每 20 ms 给一条指令，一轮 48 条。通过要求是切换后再转满 3,600 秒、全程不触地、每个不重叠的十秒窗口至少一个有效净圈。
+
+[逐项核对](evidence/reduced_summary.json) · [五手势参数](evidence/five_race_choice.json) · [第二轮参数](evidence/five_race2_choice.json) · [四至八手势对照表](evidence/matched_4to8.csv)
+
+![同一组 32 次落笔的分时比较](evidence/matched_4to8_v2.png)
+
+**一个能穷举的问题**。固定 6E 的六行关节角、每段时长、切换相位和落笔 845267。六段各自任选六行中的一行，允许重复。[全部 46,656 种安排](evidence/fixed_six.csv)只有原顺序 123456 通过第一个十秒窗口，随后也通过整小时。该限制下最少需要六种。一旦允许改角度或时长，就需要另做实验。
+
+**允许重新设计**。从 6E、6B、6D 出发，把任意两行按五根手指分别混合。每根手指可沿用任一行或取均值，共 10,935 组初始配置。两次四秒试验均通过的只有 2 组，入选的 48 组都没有在后续三个落笔里通过十五秒。此后用离线搜索调整关节角和停留时间。five_blocks 和 five_contiguous 每轮只有五段。five_league、five_race、five_race2 这三张入选的表都按 1、2、3、4、5、4 循环，各段依次持续 120、120、100、140、180、300 ms。切换时从最后一段的第九条指令开始。三张表的目标角有区别。
+
+在 32 个相同起始状态上，六手势 6E 和五手势 five_race 到一分钟都还有 31 支没有触地，满一小时时分别为 10 支和 0 支。扩大样本后，五种手势也有转满一小时的实例。[five_race](evidence/five_race_reserve.csv) 的 512 次落笔中 447 次入组，成功 1 次。[five_race2](evidence/five_race2_extra.csv) 的另一批 160 次中 143 次入组，成功 1 次。两组各自报告。只对比这两条成功轨迹，把两张表互换，[交叉试验](evidence/cross_five.csv)分别在 577.24 秒和 2,361.935 秒触地。它们仅在手势 1 的第 8 个关节目标上相差 0.02 弧度。
+
+[第四个手势的配对替换](evidence/repeat_four.csv)固定整张表和节奏，每次只替换其中一次 4。原版 40 次通过十秒，39 次通过一分钟。八种替换在这 40 次落笔上都未通过十秒。另取 [1–4 种手势的定向搜索](evidence/short_new.csv)，先按持续转动筛选，再在同一批 40 次落笔上验证。四手势有 12 次通过首个十秒，2 次通过第二个十秒，1–3 手势均未通过第一个十秒。只能说五种是当前找到的最少数量。
+
+另有一组[第三个手势开始时推笔](evidence/pose3_push.csv)的试验。用未缩减的八手势，在切换基准点之后再等 360 ms，刚进入第三个手势时沿世界坐标 +X 方向瞬时增加笔的速度。从释放起按上游一分钟规则计分，原版通过的 111 次里，速度增加 0.10 m/s 后有 111 次通过，增加 0.50 m/s 后有 104 次通过。
+
+### 用冻结的表直接重放
+
+按上面的步骤取回上游依赖和模型后，从根目录运行。控制器从 results 或随包 evidence 载入。第一条直接跑原评测器的一分钟版本。reduced_player 自行把时限扩展到切换后整整一小时，输出入组状态、首次触地时刻和分窗结果，没转满时返回退出码 1。加 --store 会在 results 保存逐窗记录。程序只在开始时调用一次 play，所有状态检查均在评测端进行。
+
+```bash
+EP07_TABLE=five_race python unitree/eval.py reduced_player.py --seed 6728010 --trials 1
+python reduced_player.py five_race --seed 6728293
+python reduced_player.py five_race2 --seed 7902179
+python reduced_player.py five_race2 --seed 845318
+```
+
+### 从前一节的实验继续搜索
+
+运行前先生成 paired、evo、refine、refine_replay、slot_long、six_matched 等数据，或把对应文件从 evidence 复制到空的 results。下面所有步骤都在仓库根目录运行。可按机器核数调整 --workers。保存的 jsonl 中包含未入选记录。每一行依次为候选编号、参数、种子列表、模拟秒数上限和逐次成绩。成绩依次为是否通过、首触地或截止时间、有效净圈绝对值、末段圈数、十秒窗口最小值、位置或轴向波动量、偏离量、是否触地。低于十秒的短测用末段旋转与总圈数筛选，不能当作长测结果。
+
+```bash
+python fixed_six.py --workers 12
+python five_family.py --workers 12
+python five_evolve.py --workers 12
+python five_polish.py --workers 12
+python fewer.py blocks --workers 12
+python fewer.py four --workers 12
+python five_longer.py five_polish five_league --workers 12
+python five_longer.py five_blocks five_contiguous --workers 12
+python five_race.py --workers 12
+python five_race.py --name five_race2 --stems five_race five_contiguous --n 712 --seed 74754 --level 2 --workers 12
+python five_joints.py --workers 12
+for k in five_blocks five_contiguous five_polish five_league five_race five_race2 five_joints four_polish
+do
+    python reduced_player.py "$k" --confirm new --workers 12
+done
+for k in five_blocks five_league five_race four_polish
+do
+    python reduced_player.py "$k" --confirm matched --workers 12
+done
+for k in five_league five_race
+do
+    python reduced_player.py "$k" --confirm reserve --workers 12
+done
+python reduced_player.py five_race2 --confirm extra --workers 12
+python shorter.py --workers 6
+python repeat_four.py --workers 6
+python probe_five.py --workers 12
+python reduced_player.py five_race --seed 6728293 --store
+python reduced_player.py five_race2 --seed 7902179 --store --extra
+# The following negative control must write its proof and exit 1.
+python reduced_player.py five_race2 --seed 845318 --store || { test "$?" = 1 && test -s results/five_race2_proof.json; }
+python reduced_replay.py five_league
+python reduced_replay.py five_race2 --search
+python reduced_replay.py five_race --group reserve --seed 6728293
+python reduced_replay.py five_race2 --group extra --seed 7902179
+python matched_plot.py results
+python audit_reduced.py results --save
+```
+
+matched_plot 需要 Pillow 和下节的字体。渲染窗口保存在本地 NPZ，公开包只含核对用的摘要和哈希。渲染前先运行下节的 capture，之后可执行 `python reduced_movie.py --stem five_race_film` 或 `python reduced_movie.py --stem five_race2_extra_film`。所有样片只截取同一次重放的切换窗口和末段，中间有明确的时间跳切。
+
+参数 spec 由起始表、合并列表、时长与编号、相位偏移、增量列表组成。合并和增量中的行列号均从 0 开始。合并 [i,j,w] 用 w/8 对五根手指分别加权，从第 i 行向第 j 行移，再删除第 j 行。时长以 20 ms 为单位，按给定偏移循环右移。增量 [i,j,q] 给第 i 个目标的第 j 个关节加 q/100 弧度。播放器对重建的全部 48 × 22 个小端双精度数检查 SHA-256。365 字节是上游原版的大小，搜索和改造后的执行代码另计。
 
 ## 可选的制图与三维重放
 
