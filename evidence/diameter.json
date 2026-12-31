@@ -1,0 +1,128 @@
+{
+  "pins": {
+    "365b.py": "03f54aafa3c4c2de609832a572a0e46242929403bbbad74af00d6ce09f8cab3b",
+    "365b-thick.py": "856e02999b8ace66e52a9cb970f21fcc03d5f7cbc7e811b0c8d4696e3ff6c19e",
+    "eval.py": "d37e8cccba3bcc17f3421f79508d3903bb35eae0acc5962370e31b851ceaf458",
+    "scene.npz": "04d32013c179d2f3272e0d4bb07e473465a25f9193ab30be94ae449903fd22cc"
+  },
+  "script_sha256": "21dd75b8fec529f161bace82c8924fc623c33fb291618c1981b1cb6ac4cdd8de",
+  "paired_sha256": "14c1f9e726c95623f3daa4b5a33e8ed3f165e8e150436ebc6cb49ca4b155cf48",
+  "csv_sha256": "1deeed1508cb526290043bd5a564281a88ff8c20ca013f6ba90eaeaaf5e4f473",
+  "mujoco": "3.15.0",
+  "numpy": "2.2.6",
+  "python": "3.12.13",
+  "platform": "Linux-5.15.0-113-generic-x86_64-with-glibc2.35",
+  "workers": 16,
+  "first": {
+    "A": 845230,
+    "B": 912400
+  },
+  "count_each": 128,
+  "pattern_order_mm": [
+    14.4,
+    16.0,
+    17.6
+  ],
+  "model": {
+    "mass_kg": 0.03500000014901161,
+    "length_m": 0.23000000417232513,
+    "thin_inertia": [
+      0.00015474621326053077,
+      0.00015474615505286986,
+      9.071999985200202e-07
+    ],
+    "checked_mm": 17.6,
+    "geometry_atol": 2e-09,
+    "rtol": 1e-06
+  },
+  "summary": {
+    "A": {
+      "trials_per_width": 128,
+      "pass_patterns": {
+        "000": 7,
+        "001": 5,
+        "011": 25,
+        "100": 3,
+        "101": 2,
+        "110": 5,
+        "111": 81
+      },
+      "by_mm": {
+        "14.4": {
+          "passed": 91,
+          "gained_vs_16": 5,
+          "lost_vs_16": 25
+        },
+        "16.0": {
+          "passed": 111,
+          "gained_vs_16": 0,
+          "lost_vs_16": 0
+        },
+        "17.6": {
+          "passed": 113,
+          "gained_vs_16": 7,
+          "lost_vs_16": 5
+        }
+      }
+    },
+    "B": {
+      "trials_per_width": 128,
+      "pass_patterns": {
+        "000": 12,
+        "001": 3,
+        "010": 4,
+        "011": 18,
+        "101": 1,
+        "110": 5,
+        "111": 85
+      },
+      "by_mm": {
+        "14.4": {
+          "passed": 91,
+          "gained_vs_16": 1,
+          "lost_vs_16": 22
+        },
+        "16.0": {
+          "passed": 112,
+          "gained_vs_16": 0,
+          "lost_vs_16": 0
+        },
+        "17.6": {
+          "passed": 107,
+          "gained_vs_16": 4,
+          "lost_vs_16": 9
+        }
+      }
+    },
+    "both": {
+      "trials_per_width": 256,
+      "pass_patterns": {
+        "000": 19,
+        "001": 8,
+        "010": 4,
+        "011": 43,
+        "100": 3,
+        "101": 3,
+        "110": 10,
+        "111": 166
+      },
+      "by_mm": {
+        "14.4": {
+          "passed": 182,
+          "gained_vs_16": 6,
+          "lost_vs_16": 47
+        },
+        "16.0": {
+          "passed": 223,
+          "gained_vs_16": 0,
+          "lost_vs_16": 0
+        },
+        "17.6": {
+          "passed": 220,
+          "gained_vs_16": 11,
+          "lost_vs_16": 14
+        }
+      }
+    }
+  }
+}

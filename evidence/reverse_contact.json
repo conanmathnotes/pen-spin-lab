@@ -1,0 +1,81 @@
+{
+  "seed": 845230,
+  "phase": 36,
+  "mujoco": "3.15.0",
+  "numpy": "2.2.6",
+  "script": "5c23b642dcb55ee651a29caa43edc7f471bdc8ed027e8400766bea7fbdd5bd9f",
+  "forward": {
+    "first_loaded_step_end_ms": {
+      "little": 225,
+      "thumb": 240,
+      "index": 245,
+      "middle": 375,
+      "ring": 390,
+      "palm": 630
+    },
+    "first_index": {
+      "start_ms": 240,
+      "end_ms": 245,
+      "before": {
+        "yaw_deg": 7.0657617659834955,
+        "yaw_rad_s": 4.274881405810305,
+        "horizontal": 0.9999846618247406
+      },
+      "normal": {
+        "yaw_deg": 5.719333978830008,
+        "yaw_rad_s": -4.7506986466236985,
+        "horizontal": 0.9999990957581553,
+        "contacts": [
+          "index",
+          "thumb"
+        ]
+      },
+      "without_index": {
+        "yaw_deg": 8.124071195769261,
+        "yaw_rad_s": 3.859382528197209,
+        "horizontal": 0.9997134486995047,
+        "contacts": [
+          "thumb"
+        ]
+      }
+    },
+    "floor_s": null
+  },
+  "reverse": {
+    "first_loaded_step_end_ms": {
+      "little": 220,
+      "thumb": 255,
+      "index": 570,
+      "middle": 640,
+      "palm": 795
+    },
+    "first_index": {
+      "start_ms": 565,
+      "end_ms": 570,
+      "before": {
+        "yaw_deg": 49.31639205386276,
+        "yaw_rad_s": 1.3043042669969023,
+        "horizontal": 0.9843235800034593
+      },
+      "normal": {
+        "yaw_deg": 48.42920028617408,
+        "yaw_rad_s": -2.8223805968271134,
+        "horizontal": 0.9877957230789872,
+        "contacts": [
+          "index",
+          "thumb"
+        ]
+      },
+      "without_index": {
+        "yaw_deg": 49.82935010587451,
+        "yaw_rad_s": 1.7958550593838698,
+        "horizontal": 0.9844234103958794,
+        "contacts": [
+          "thumb"
+        ]
+      }
+    },
+    "floor_s": 0.92
+  },
+  "data": "2fa60be56f22b28befc9df14707446ec63fd66e2c7ac23546c3aafde41cbf7ae"
+}

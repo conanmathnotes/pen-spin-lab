@@ -1,6 +1,31 @@
 # Pen Spin Lab · 365 字节的机械手转笔实验
 
+[English guide](README.en.md) · [按视频章节查实验](EPISODE.md) · [全部种子与数据表](SEEDS.json) · [Conan 的数学笔记 / YouTube](https://www.youtube.com/@conanmathnotes)
+
+同一支笔，同一次落笔，机械手都从第七个手势开始。第一次过了 120 毫秒换手势，笔在 0.97 秒时触地。第二次提前了 20 毫秒，笔转满了一分钟。可以先用 Python 3.12 查这两条记录。
+
+```bash
+git clone https://github.com/conanmathnotes/pen-spin-lab.git
+cd pen-spin-lab
+python -B -X utf8 replay_sample.py start
+```
+
+这两次的种子都是 `845239`，起点分别是 36 号格和 37 号格。命令读取随附数据。想让笔重新落一次，请先按[重跑物理实验](#重跑物理实验)准备模型和环境，然后运行 `python replay_sample.py start --simulate`。
+
 Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。只在仿真中测试，未做硬件控制。包含实验、分析、手势压缩参数、适配器和渲染代码。上游控制程序、原始角度表、评测器和模型需要单独获取。换成五种目标也已实现一小时持续转笔，见[五手势复算记录](evidence/reduced_summary.json)。
+
+**从视频里的某个例子开始**　[九节逐例索引、复现命令和预期结果](EPISODE.md) · [来源与使用范围](#来源与范围)
+
+在仓库根目录用 Python 3.12 运行。以下四条命令只用标准库，直接读取随附的公开数据，不会下载模型或启动物理仿真。
+
+```bash
+python -B -X utf8 episode.py --suite
+python -B -X utf8 episode.py --chapter 6
+python -B -X utf8 replay_sample.py flight
+python -B -X utf8 seed_index.py timing.csv
+```
+
+第一条核对九节数字、文件哈希、七组原有检查和种子索引。第二条只查轻拨、关节反馈和接触。第三条列出产生两毫米位移的读数。第四条展开节拍实验的 32 个落笔编号。需要实际重跑时先按下方步骤准备独立上游与仿真环境，再用 `python replay_sample.py flight --simulate` 比较新结果。
 
 ![固定释放条件，只改变落笔方向](evidence/yaw48.png)
 
@@ -14,10 +39,13 @@ Conan 的数学笔记 · EP07 · CPU MuJoCo 数值实验和独立渲染工具。
 
 ```bash
 python3 check.py
+python3 check_diameter.py evidence
+python3 audit_reverse_drop.py evidence
 python3 analyze.py evidence
 python3 compare_poses.py evidence
 python3 audit_six.py evidence
 python3 audit_reduced.py evidence
+python3 audit_stability.py evidence/stability
 ```
 
 [第一批完整网格](evidence/phase48.csv) · [第二批起点精度](evidence/budget.csv) · [逐手势干预](evidence/boundaries.csv) · [七手势](evidence/omit.csv) · [一小时全组](evidence/survival.csv) · [完整统计](evidence/findings.json)
@@ -26,28 +54,36 @@ python3 audit_reduced.py evidence
 
 ## 重跑物理实验
 
-在仓库根目录运行。参考平台为 Linux x86-64、Python 3.12.13、MuJoCo 3.15.0、NumPy 2.2.6。需 Git LFS。仿真使用 CPU。使用刚克隆的工作目录，避免覆盖已有 results 或渲染文件。evidence 保留随仓库提供的结果。
+在仓库根目录运行。参考平台为 Linux x86-64、Python 3.12.13、MuJoCo 3.15.0、NumPy 2.2.6。以下命令使用 Bash 与 Git LFS。Windows 可用 WSL，部分批量脚本使用 Linux 的 fork。仿真使用 CPU。使用刚克隆的工作目录，避免覆盖已有 results 或渲染文件。evidence 保留随仓库提供的结果。
+
+先从作者仓库独立取得四份上游文件。请阅读[该版本的使用说明和附带声明](https://github.com/Trinkle23897/beating-neural-nets/tree/bbf62bc062c414a93d293769867ca0a9adfae2ae/unitree)，保留下载目录内的 licenses。场景的 LFS 实体为 4,351,182 字节。安装核对命令用标准库读取文件及源代码语法树，通过后才执行上游程序。
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout https://github.com/Trinkle23897/beating-neural-nets.git upstream
+GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout -c core.autocrlf=false https://github.com/Trinkle23897/beating-neural-nets.git upstream
 GIT_LFS_SKIP_SMUDGE=1 git -C upstream checkout --detach bbf62bc062c414a93d293769867ca0a9adfae2ae
 git -C upstream lfs pull -I unitree/scene.npz
 ln -s upstream/unitree unitree
+python3.12 -B measure_examples.py --check-inputs unitree
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -c requirements-lock.txt -r requirements.txt
+python -m pip check
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python phase48.py --smoke
+python replay_sample.py reverse --simulate
+python measure_examples.py --simulate unitree
 ```
 
-快速检查用种子 845239 跑第 35、36、37 格。参考环境中第 36 格在 0.97 秒触地，第 37 格通过，得 30.73 个有效净圈。四个上游文件先验 SHA-256 在 paired.py。平台差异可能放大接触轨迹的误差，遇到断言失败请保留中间文件排查。
+快速检查用种子 845239 跑第 35、36、37 格。参考环境中第 36 格在 0.97 秒触地，第 37 格通过，得 30.73 个有效净圈。倒序样例 #845321 在 0.645 秒触地。最后一条从头模拟四次 60 秒，在内存重算食指角度、拇指差值和三张照片的位移，无须 USD、渲染器或原始轨迹。四份上游文件的 SHA-256 见 [summary.json](evidence/summary.json) 和 [paired.py](paired.py)。[版本约束](requirements-lock.txt)取自实验机的 Python 环境。平台差异可能放大接触轨迹的误差，遇到断言失败请保留中间文件排查。
 
 ```bash
 mkdir results
 python unitree/eval.py > results/reference.log
 python paired.py --workers 8
+python diameter.py --workers 8
 python kick.py --workers 8
 python holdout.py
+python check_diameter.py results
 python phase48.py --workers 8
 python phase48.py --mode yaw --workers 8
 python dynamics.py --batch long --workers 4
@@ -61,6 +97,29 @@ python phase_pair.py
 python endings.py
 python check.py results --save results/findings.json
 ```
+
+## 从松手就把八个手势倒过来做
+
+[中途改序](evidence/timing.csv)在第 10 秒左右切换。[接笔倒序](evidence/reverse_drop.csv)让笔从静止落下，第一手势和剩余时长与[正序](evidence/phase48.csv)一一配对，以后按相反顺序循环。保留原公式的起点，正序 111/128，倒序 0/128。每次落笔把 48 个起点都试遍，正序 1,928/6,144 通过，倒序全部在 60 秒内触地。只适用于这套目标角、节奏及测试条件。
+
+俯视逆时针记正。有效净圈按水平投影计分，转向相反会抵消。`peak_from_drop` 从松手累计。复核脚本用原评测器直接倒读、移位，重跑到触地所在的控制步，逐一核对触地时间和分数。取触地前任意两个采样时刻之间的逆向有效净转动，最大为 0.6372 圈。最长未落地的一例在 55.975 秒触地，期间最大逆向有效净转动为 0.1796 圈。
+
+另取开场 #845230 第 36 格，[逐步读数](evidence/reverse_contact.csv)显示，最先对笔产生作用的三根手指在正序、倒序中都是小指、拇指、食指。倒序时，食指首次碰到笔的那一步，笔的俯视角速度从 +1.30 rad/s 变成 −2.82 rad/s。从同一状态出发，仅跳过食指与笔之间的碰撞，5 ms 后仍为 +1.80 rad/s。正序也有相同的方向变化。[对照数值](evidence/reverse_contact.json)解释的是这个瞬间，不能推广成所有倒序失败的共同原因。
+
+第一行只需标准库。其余命令需上游文件及仿真环境，使用空的输出目录。
+
+```bash
+python audit_reverse_drop.py evidence
+python reverse_drop.py --out results/reversal --workers 8
+python audit_reverse_drop.py results/reversal --forward evidence --replay --workers 8
+python reverse_contact.py --reference evidence --out results/contact
+```
+
+## 把笔变细、加粗一成
+
+[每次落笔记录](evidence/diameter.csv) · [配置与配对汇总](evidence/diameter.json)。两批各 128 次，相同的落笔和整轮目标，同一套标准笔程序。14.4、16、17.6 mm 三组分别通过 182、223、220 次。第 10 秒后到第 60 秒分别有 29、1、6 次触地。#845239 在标准笔原始起点触地，换细笔和粗笔都通过。只改标准笔的起点也能救回这次落笔。
+
+标准和粗笔取上游原场景。我们将长度固定在 230 mm、质量固定在 35 g，按两个场景的惯量与半径平方的关系外推细笔，更新碰撞尺寸、包围盒和转动参数。密度会变，结果包含接触几何和转动惯量的共同影响。细笔为仿真补建。代码没有修改判分。可单独运行 `python diameter.py --workers 8 --out test-width`，然后运行 `python check_diameter.py test-width --reference evidence`。逐次交叉核对 A 批标准笔及粗笔、B 批标准笔共 384 条旧记录。动力学对版本和浮点平台敏感。
 
 ## 读表约定
 
@@ -201,7 +260,7 @@ python fewer.py blocks --workers 12
 python fewer.py four --workers 12
 python five_longer.py five_polish five_league --workers 12
 python five_longer.py five_blocks five_contiguous --workers 12
-python five_race.py --workers 12
+python five_race.py --name five_race --stems five_blocks five_polish five_league --n 480 --seed 614115 --level 1 --workers 12
 python five_race.py --name five_race2 --stems five_race five_contiguous --n 712 --seed 74754 --level 2 --workers 12
 python five_joints.py --workers 12
 for k in five_blocks five_contiguous five_polish five_league five_race five_race2 five_joints four_polish
@@ -236,12 +295,18 @@ matched_plot 需要 Pillow 和下节的字体。渲染窗口保存在本地 NPZ�
 
 参数 spec 由起始表、合并列表、时长与编号、相位偏移、增量列表组成。合并和增量中的行列号均从 0 开始。合并 [i,j,w] 用 w/8 对五根手指分别加权，从第 i 行向第 j 行移，再删除第 j 行。时长以 20 ms 为单位，按给定偏移循环右移。增量 [i,j,q] 给第 i 个目标的第 j 个关节加 q/100 弧度。播放器对重建的全部 48 × 22 个小端双精度数检查 SHA-256。365 字节是上游原版的大小，搜索和改造后的执行代码另计。
 
+## 五手势里的两次 4
+
+从[两条仿真读数](evidence/two_fours.json)重画[最后一秒的投影](evidence/two_fours.png)，将 JSON 复制到 results 目录后，在装有 NumPy、Pillow 和中文字体的环境中执行 `python two_fours.py --plot-only`。可以通过 EP07_FONT 和 EP07_FONT_INDEX 指定字体路径及字库序号。
+
+要从轨迹复算，先用上节两条成功的 reduced_replay 命令在本地生成 NPZ 和配套 JSON，再执行 `python two_fours.py`。项目仅随包提供测量结果，不内嵌手的模型和整段运动文件。两次手势 4 开始时取样时刻均为切换后的 3599.52、3599.84 秒。左右无向笔轴的夹角按三维点积的绝对值计算，笔心距离也是空间距离。
+
 ## 可选的制图与三维重放
 
 制图只需 Pillow 和 Noto Sans CJK 字体。可通过 EP07_FONT 与 EP07_FONT_INDEX 指定字体。视频还需要 NVIDIA EGL、DejaVu、Noto Sans CJK 和[宇树右手 USD](https://github.com/unitreerobotics/unitree_dex5s_pen_spin/blob/c94e1e8496f743f469d14475475166b14923747c/src/unitree_dex5s_pen_spin/assets/resources/dex5s_right/dex5s_right_hand.usd)，将其保存为根目录的 `dex5s_right_hand.usd`。capture 校验文件哈希及坐标映射。以下步骤接在完整重跑命令之后。渲染输出为 1080p、30 fps、无音轨。
 
 ```bash
-python -m pip install -r requirements-render.txt
+python -m pip install -c requirements-lock.txt -r requirements-render.txt
 python maps.py
 python capture.py
 python light_pair.py
@@ -259,6 +324,42 @@ python six_movie.py
 python six_movie.py --stem refine_replay
 ```
 
+## 程序不再看笔，关节怎样保持转动
+
+转稳后从同一个仿真状态出发，在手势 8 和 4 开始时，沿世界 X 轴向两侧各给笔增加 0.10 米每秒的速度。87 个状态各试四种条件，原版 348 次都通过十秒测试。逐步重现未受扰的执行器出力则有 337 次触地、11 次未转够一个有效净圈。两种设置在没有拨动时的笔位姿轨迹相同。另批 57 个转稳状态，每个在八个不同手势起点试验，瞬间反转笔的角速度后 455/456 通过十秒测试。
+
+![同一次落笔的两条转角记录](evidence/stability/spin.png)
+
+[执行器对照](evidence/stability/feedback.csv) · [接触冲量](evidence/stability/response.csv) · [节拍与增益](evidence/stability/pace.csv) · [恢复反馈](evidence/stability/rescue.csv) · [转动方向](evidence/stability/spin.csv) · [汇总](evidence/stability/summary.json)
+
+标准库核对命令见本页开头。重新模拟需完成上游环境准备。下面在新的 results/stability 目录运行，保留原始 evidence。若前面已计算过 catch_check.csv、hour78.csv 可略过两条复制命令。它们仅用于核对八个旧样本。
+
+```bash
+mkdir -p results/stability
+cp -n evidence/catch_check.csv results/
+cp -n evidence/hour78.csv results/
+python stability.py --workers 8
+python stability_impulse.py response --workers 8
+python stability_impulse.py sweep --workers 8
+python stability_feedback.py --workers 8
+python stability_pace.py --workers 8
+python stability_check.py --workers 8
+python stability_rescue.py --workers 8
+python stability_spin.py --workers 8
+python stability_detail.py
+python audit_stability.py results/stability --save
+```
+
+新落笔共三批，分别有 87/96、57/64、57/64 个状态转稳。原版运行至第十秒或以后第一次完整进入第八拍，之前未触地、最初五秒及切换前五秒各至少两个有效净圈才进入比较。一分钟测试要求六个不重叠十秒窗分别通过。稳定性试验以既有物理时钟计时，未作无限时间的保证。
+
+位置和速度反馈的干预只抵消相对于无扰参考动作的响应，关节被动阻尼、摩擦、接触和限力设置不变。noPD 核对的是每个物理步积分前的执行器输出。replay 每步强制恢复无扰手指位置和速度，这一人为对照可额外注入能量。原版不读取参考轨迹。反馈与力矩对照见 stability_feedback.py，法向与切向冲量按各自的拨动方向投影，逐步用笔的动量变化核验。
+
+安装 Pillow 后运行 `python stability_chart.py` 生成转角图，默认在 Linux 使用 Noto Sans CJK。完成本页渲染环境与 capture.py 后，`python stability_movie.py --check` 做抽帧，`python stability_movie.py` 输出 30 fps 静音双屏。电影示例用首个入组样本 9142700，右侧触地后定格。图与视频均不需要传播原始模型。
+
 ## 来源与范围
+
+本频道原创代码和配套文档采用 [MIT 许可证](LICENSE)，版权署名为 Conan's Math Notes。实验数据和图表随项目提供，供核对实验结果。许可范围不涵盖第三方依赖、频道标识、音视频或其他未随项目发布的素材。
+
+本仓库仅收录本频道的实验代码、相对参数、测量数据和图表。上游仓库并未在此版本提供覆盖全部内容的统一许可。请分别查阅相应作者的使用说明及声明。上游程序、原始角度表、评测器、场景、USD、音频、影片以及逐帧三维轨迹都不随本仓库分发。各依赖的相关声明只适用于其各自覆盖的材料。
 
 感谢翁家翌 Jiayi Weng 的[原文](https://trinkle23897.github.io/beating-neural-nets/#en-appendix-unitree)及[程序与 CPU 评测环境](https://github.com/Trinkle23897/beating-neural-nets/tree/bbf62bc062c414a93d293769867ca0a9adfae2ae/unitree)，以及[宇树 Dex5-S 项目](https://github.com/unitreerobotics/unitree_dex5s_pen_spin/tree/c94e1e8496f743f469d14475475166b14923747c)。上游依赖各自独立，见[转笔项目声明](https://github.com/Trinkle23897/beating-neural-nets/blob/bbf62bc062c414a93d293769867ca0a9adfae2ae/unitree/licenses/pen-spin.txt)与[机器人模型声明](https://github.com/Trinkle23897/beating-neural-nets/blob/bbf62bc062c414a93d293769867ca0a9adfae2ae/unitree/licenses/robot.txt)。本实验没有重新搜索原策略，也没有复现宇树真机任务或与强化学习做等条件比较。

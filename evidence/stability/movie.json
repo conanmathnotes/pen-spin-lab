@@ -1,0 +1,29 @@
+{
+  "seed": 9142700,
+  "offset_s": 10.66,
+  "pose": 8,
+  "kick_x": 0.1,
+  "reference": "a754187fb755829dae7c67918d601de608c183eec5d14f6229e0a75d787abaed",
+  "normal": {
+    "floor_s": "",
+    "net": 5.134210169227057,
+    "w10": 5.134210169227057,
+    "min10": 5.134210169227057,
+    "active": 1,
+    "motion_sha": "03bdf616de6521c23576cdec40ab60668e37d322026b0d7dbbcee90ed7cb003d",
+    "force_error": 0.0,
+    "n": 348,
+    "passes": 348
+  },
+  "noPD": {
+    "floor_s": 1.4,
+    "net": 0.270626443498474,
+    "w10": "",
+    "min10": 0.0,
+    "active": 0,
+    "motion_sha": "06eec8b24db796b4ad48ed60618568c8423a6f5a543147422d28e7ef0f4d33f9",
+    "force_error": 1.3322676295501878e-15,
+    "n": 348,
+    "passes": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "physics_hz": 200,
+  "opening": {
+    "seed": 845230,
+    "tick": 36,
+    "times_ms": [
+      20,
+      80,
+      120
+    ],
+    "index_flexion_deg": [
+      8.980300343942467,
+      28.063065627680025,
+      33.2619806277708
+    ],
+    "one_cycle_s": [
+      40.0,
+      40.96
+    ],
+    "clockwise_deg": 178.194899181417
+  },
+  "nudge": {
+    "seed": 845233,
+    "time_s": 10,
+    "delta_vx_mps": 0.1,
+    "compare_s": 11.06,
+    "thumb_difference_deg": 1.7244530307058168
+  },
+  "photos": {
+    "seed": 845239,
+    "tick": 37,
+    "times_s": [
+      40.0,
+      40.96,
+      41.92
+    ],
+    "clockwise_deg_per_cycle": [
+      183.73061585290543,
+      175.50913122788054
+    ],
+    "clockwise_deg_total": 359.23974708078595,
+    "center_displacement_mm": [
+      8.50587226489899,
+      19.38571478114621
+    ]
+  }
+}

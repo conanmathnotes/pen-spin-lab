@@ -1,0 +1,26 @@
+{
+  "trials": 6144,
+  "seeds": 128,
+  "workers": 20,
+  "elapsed_s": 26.61694379709661,
+  "python": "3.12.13",
+  "mujoco": "3.15.0",
+  "numpy": "2.2.6",
+  "data": "105d1f245aa5fdabdcefdc992edb536a97dc20cabaa78afe5c54cbe53c65d94e",
+  "script": "a7c7d834a25be2a91df742648e3b2dda6457b84cedbd0618c2a483981653f6c6",
+  "pins": {
+    "365b.py": "03f54aafa3c4c2de609832a572a0e46242929403bbbad74af00d6ce09f8cab3b",
+    "365b-thick.py": "856e02999b8ace66e52a9cb970f21fcc03d5f7cbc7e811b0c8d4696e3ff6c19e",
+    "eval.py": "d37e8cccba3bcc17f3421f79508d3903bb35eae0acc5962370e31b851ceaf458",
+    "scene.npz": "04d32013c179d2f3272e0d4bb07e473465a25f9193ab30be94ae449903fd22cc"
+  },
+  "helpers": {
+    "phase48.py": "798caedea9c9e7781053ef3650022de634e5db74047d65acbb5b365270248c15",
+    "sixscreen.py": "18f3af7eb1dd3b6b3ab1a3234085e6d1760d600336d8c87b39c308d022566d8d",
+    "paired.py": "14c1f9e726c95623f3daa4b5a33e8ed3f165e8e150436ebc6cb49ca4b155cf48"
+  },
+  "no_floor": 0,
+  "passed": 0,
+  "reverse_pass": 0,
+  "upstream_checks": 32
+}

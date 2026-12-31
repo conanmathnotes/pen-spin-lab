@@ -1,0 +1,19 @@
+# Python 3.12.13, Linux x86-64. Reference CPU + optional rendering environment.
+# For CPU-only simulation: python -m pip install -c requirements-lock.txt -r requirements.txt
+absl-py==2.5.1
+etils==1.15.0
+fsspec==2026.9.0
+glcontext==3.3.0
+glfw==2.11.1
+imageio-ffmpeg==0.8.2
+moderngl==5.13.0
+mujoco==3.15.0
+multipledispatch==1.0.0
+numpy==2.2.6
+pillow==13.0.0
+pyopengl==4.0.0
+pyrr==0.10.3
+typing-extensions==4.16.0
+usd-core==26.11
+websockets==17.4
+zipp==4.1.2

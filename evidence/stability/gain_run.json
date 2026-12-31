@@ -1,0 +1,19 @@
+{
+  "tag": "gain_run",
+  "workers": 22,
+  "elapsed_s": 148.00471625383943,
+  "jobs": 96,
+  "mujoco": "3.15.0",
+  "numpy": "2.2.6",
+  "python": "3.12.13",
+  "sha256": {
+    "cohort.csv": "d4dcd1fc9266ad798403679ed4174cd4649bcc33417fda52c2e6f3685c36aabd",
+    "gains.csv": "3cabb5374c6fd3bc1529fe99644c47881cf5444950fd431f7fffffd3630d53f8"
+  },
+  "code": {
+    "paired.py": "14c1f9e726c95623f3daa4b5a33e8ed3f165e8e150436ebc6cb49ca4b155cf48",
+    "phase48.py": "798caedea9c9e7781053ef3650022de634e5db74047d65acbb5b365270248c15",
+    "sixscreen.py": "18f3af7eb1dd3b6b3ab1a3234085e6d1760d600336d8c87b39c308d022566d8d",
+    "stability.py": "f5d2b81b421383edb072e46e83d6c226660eeddbee5746e28b5b6237d0f3031a"
+  }
+}

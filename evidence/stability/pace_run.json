@@ -1,0 +1,20 @@
+{
+  "tag": "pace_run",
+  "workers": 22,
+  "elapsed_s": 84.7041590474546,
+  "jobs": 64,
+  "mujoco": "3.15.0",
+  "numpy": "2.2.6",
+  "python": "3.12.13",
+  "sha256": {
+    "pace_cohort.csv": "635eac8a6daf129d269d76a4f05c7ae530d8eb7287b481cdec5b4f7ebbbb8619",
+    "pace.csv": "9125425c270ac501af8f429f7703e94a0b4a54149fc88edb5e2ead941ac9515b"
+  },
+  "code": {
+    "paired.py": "14c1f9e726c95623f3daa4b5a33e8ed3f165e8e150436ebc6cb49ca4b155cf48",
+    "phase48.py": "798caedea9c9e7781053ef3650022de634e5db74047d65acbb5b365270248c15",
+    "sixscreen.py": "18f3af7eb1dd3b6b3ab1a3234085e6d1760d600336d8c87b39c308d022566d8d",
+    "stability.py": "f5d2b81b421383edb072e46e83d6c226660eeddbee5746e28b5b6237d0f3031a",
+    "stability_pace.py": "70f58d55c5bf668df9c293578de711bfa62710595f129b3c9fa7c7a26122d8f6"
+  }
+}
