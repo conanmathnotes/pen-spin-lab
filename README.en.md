@@ -47,6 +47,8 @@ The five-pose experiments used eight poses to catch and stabilize the pen before
 
 ## Run the simulation
 
+**Platform check.** All four trials in `measure_examples.py --simulate unitree` matched the archive in the reference Linux environment. Our Windows test passed `start`, `flight` and `reverse`. The separate four-trial check stopped on the first example. For seed `845230` at tick 36, the Windows run produced 30.736340373 effective net turns in 60 s versus 30.740478752 in the archive. Both runs passed the spinning task, but the difference of about 0.00414 turns exceeds the numerical tolerance. Use the reference Linux environment for strict comparisons. The offline suite also works on Windows.
+
 The reference environment uses Linux x86-64, Python 3.12.13, NumPy 2.2.6, MuJoCo 3.15.0, Bash and Git LFS. Some batch scripts require Linux process forking. Use a clean working directory. The upstream policy, evaluator and scene are separate dependencies. Read the [upstream instructions and notices](https://github.com/Trinkle23897/beating-neural-nets/tree/bbf62bc062c414a93d293769867ca0a9adfae2ae/unitree) before proceeding.
 
 ```bash

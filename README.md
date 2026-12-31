@@ -54,6 +54,8 @@ python3 audit_stability.py evidence/stability
 
 ## 重跑物理实验
 
+**平台核对。** 在 Linux 参考环境中，`measure_examples.py --simulate unitree` 的四次复算均通过。在我们测试的 Windows 环境中，`start`、`flight` 和 `reverse` 三个短例也通过，但额外的四次复算在第一例就出现了数值差异。种子 `845230` 从第 36 格起步，60 秒后得 30.736340373 个有效净圈，存档为 30.740478752，差约 0.00414 圈。两者都通过转笔测试，差值超出逐项核验的容差。要逐项比对，请优先用 Linux 参考环境。只查存档时可在 Windows 直接运行 `python -B -X utf8 episode.py --suite`。
+
 在仓库根目录运行。参考平台为 Linux x86-64、Python 3.12.13、MuJoCo 3.15.0、NumPy 2.2.6。以下命令使用 Bash 与 Git LFS。Windows 可用 WSL，部分批量脚本使用 Linux 的 fork。仿真使用 CPU。使用刚克隆的工作目录，避免覆盖已有 results 或渲染文件。evidence 保留随仓库提供的结果。
 
 先从作者仓库独立取得四份上游文件。请阅读[该版本的使用说明和附带声明](https://github.com/Trinkle23897/beating-neural-nets/tree/bbf62bc062c414a93d293769867ca0a9adfae2ae/unitree)，保留下载目录内的 licenses。场景的 LFS 实体为 4,351,182 字节。安装核对命令用标准库读取文件及源代码语法树，通过后才执行上游程序。
