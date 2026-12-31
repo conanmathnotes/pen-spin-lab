@@ -62,7 +62,7 @@ python3 audit_stability.py evidence/stability
 GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout -c core.autocrlf=false https://github.com/Trinkle23897/beating-neural-nets.git upstream
 GIT_LFS_SKIP_SMUDGE=1 git -C upstream checkout --detach bbf62bc062c414a93d293769867ca0a9adfae2ae
 git -C upstream lfs pull -I unitree/scene.npz
-ln -s upstream/unitree unitree
+python3.12 -B prepare_unitree.py upstream/unitree
 python3.12 -B measure_examples.py --check-inputs unitree
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -70,11 +70,14 @@ python -m pip install -c requirements-lock.txt -r requirements.txt
 python -m pip check
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python phase48.py --smoke
+python replay_sample.py start --simulate
 python replay_sample.py reverse --simulate
 python measure_examples.py --simulate unitree
 ```
 
 快速检查用种子 845239 跑第 35、36、37 格。参考环境中第 36 格在 0.97 秒触地，第 37 格通过，得 30.73 个有效净圈。倒序样例 #845321 在 0.645 秒触地。最后一条从头模拟四次 60 秒，在内存重算食指角度、拇指差值和三张照片的位移，无须 USD、渲染器或原始轨迹。四份上游文件的 SHA-256 见 [summary.json](evidence/summary.json) 和 [paired.py](paired.py)。[版本约束](requirements-lock.txt)取自实验机的 Python 环境。平台差异可能放大接触轨迹的误差，遇到断言失败请保留中间文件排查。
+
+**为什么要运行准备脚本？** 上游 Git 中的 `eval.py` 使用 LF 换行，原实验机上的同一文件使用 CRLF。准备脚本先核实来源文件，再仅在本地的 `unitree/` 中还原这 160 处换行。两份 365 字节程序和场景保持逐字节一致，两份许可声明一起保留。脚本不改上游目录，不替换已有的不同文件。若曾经建立过 `unitree` 符号链接，请在新的工作目录中运行。
 
 ```bash
 mkdir results

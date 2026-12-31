@@ -53,7 +53,7 @@ The reference environment uses Linux x86-64, Python 3.12.13, NumPy 2.2.6, MuJoCo
 GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout -c core.autocrlf=false https://github.com/Trinkle23897/beating-neural-nets.git upstream
 GIT_LFS_SKIP_SMUDGE=1 git -C upstream checkout --detach bbf62bc062c414a93d293769867ca0a9adfae2ae
 git -C upstream lfs pull -I unitree/scene.npz
-ln -s upstream/unitree unitree
+python3.12 -B prepare_unitree.py upstream/unitree
 python3.12 -B measure_examples.py --check-inputs unitree
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -64,6 +64,8 @@ python phase48.py --smoke
 python replay_sample.py start --simulate
 python replay_sample.py flight --simulate
 ```
+
+The setup script verifies the upstream files and prepares a local, untracked `unitree/` directory with both license notices. The Git version of `eval.py` uses LF. The archived experiment used CRLF. Only those 160 line endings change, and only in the local copy. The two 365-byte policies and the scene stay byte-for-byte identical. Use a fresh checkout if an existing `unitree/` directory or symlink differs.
 
 The input check validates the pinned files before running the upstream code. A Git LFS pointer is too small to serve as the scene. The expected scene size is 4,351,182 bytes. Contact dynamics can amplify small numerical differences across platforms. If results diverge, record the seed, software versions, parameters and first measured discrepancy. The [full experiment guide](README.md) includes the command sequences for the searches, hour runs and optional rendering.
 

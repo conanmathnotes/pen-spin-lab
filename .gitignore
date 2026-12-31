@@ -257,6 +257,7 @@
 !/phase_pair.py
 !/pose_clips.py
 !/pose_movie.py
+!/prepare_unitree.py
 !/probe_five.py
 !/README.md
 !/README.en.md
